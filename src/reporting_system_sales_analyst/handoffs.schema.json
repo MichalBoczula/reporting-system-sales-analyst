@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LangGraph node handoffs",
+  "$defs": {
+    "SalesInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "department": {
+          "const": "Sales"
+        },
+        "workbooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "blob": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "blob",
+              "version_id"
+            ]
+          },
+          "minItems": 1
+        },
+        "products": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blob": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "blob",
+            "version_id"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "period",
+        "comparison",
+        "department",
+        "workbooks",
+        "products"
+      ]
+    },
+    "ProductionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "department": {
+          "const": "Production"
+        },
+        "workbooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "blob": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "blob",
+              "version_id"
+            ]
+          },
+          "minItems": 1
+        },
+        "products": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blob": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "blob",
+            "version_id"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "period",
+        "comparison",
+        "department",
+        "workbooks",
+        "products"
+      ]
+    },
+    "SalesOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "product_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "blob": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "row_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "blob",
+                    "version_id",
+                    "sheet",
+                    "row_id"
+                  ]
+                },
+                "minItems": 1
+              },
+              "net_units": {
+                "type": "integer"
+              },
+              "net_revenue_pln": {
+                "type": "number",
+                "multipleOf": 0.01
+              }
+            },
+            "required": [
+              "month",
+              "product_id",
+              "evidence",
+              "net_units",
+              "net_revenue_pln"
+            ]
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "rows"
+      ]
+    },
+    "ProductionOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "product_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "blob": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "row_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "blob",
+                    "version_id",
+                    "sheet",
+                    "row_id"
+                  ]
+                },
+                "minItems": 1
+              },
+              "good_units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "production_cost_pln": {
+                "type": "number",
+                "multipleOf": 0.01,
+                "minimum": 0
+              },
+              "direct_investment_pln": {
+                "type": "number",
+                "multipleOf": 0.01,
+                "minimum": 0
+              }
+            },
+            "required": [
+              "month",
+              "product_id",
+              "evidence",
+              "good_units",
+              "production_cost_pln",
+              "direct_investment_pln"
+            ]
+          }
+        },
+        "plant_investments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "amount_pln": {
+                "type": "number",
+                "multipleOf": 0.01,
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "blob": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "row_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "blob",
+                    "version_id",
+                    "sheet",
+                    "row_id"
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "month",
+              "amount_pln",
+              "evidence"
+            ]
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "rows",
+        "plant_investments"
+      ]
+    },
+    "FinanceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "sales": {
+          "$ref": "#/$defs/SalesOutput"
+        },
+        "production": {
+          "$ref": "#/$defs/ProductionOutput"
+        }
+      },
+      "required": [
+        "period",
+        "comparison",
+        "sales",
+        "production"
+      ]
+    },
+    "FinanceOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "through_month": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "from_month",
+            "through_month"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "metric_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "PLN",
+                  "units",
+                  "percent",
+                  "PLN/unit"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "blob": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "row_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "blob",
+                    "version_id",
+                    "sheet",
+                    "row_id"
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "metric_id",
+              "label",
+              "value",
+              "unit",
+              "evidence"
+            ]
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metric_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "classification": {
+                "enum": [
+                  "observation",
+                  "supported_cause",
+                  "unresolved"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "blob": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "row_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "blob",
+                    "version_id",
+                    "sheet",
+                    "row_id"
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "metric_ids",
+              "classification",
+              "evidence"
+            ]
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "period",
+        "comparison",
+        "metrics",
+        "findings"
+      ]
+    },
+    "DocumentalistInput": {
+      "$ref": "#/$defs/FinanceOutput"
+    },
+    "DocumentalistOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "xlsx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blob": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "blob",
+            "sha256"
+          ]
+        },
+        "pptx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blob": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "blob",
+            "sha256"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "xlsx",
+        "pptx"
+      ]
+    }
+  }
+}
