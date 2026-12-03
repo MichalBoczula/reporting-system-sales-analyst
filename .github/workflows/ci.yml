@@ -19,6 +19,18 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked ruff format --check .
       - run: uv run --locked ruff check .
+      - name: Fetch the frozen RS-01 reference pack
+        uses: actions/checkout@v4
+        with:
+          repository: MichalBoczula/reporting-system-supervisor
+          ref: 845251ac867ca2cd02ab1c433988dc9b43e48bee
+          path: .reference
+          sparse-checkout: contracts/v1
+          persist-credentials: false
+      - name: Check packaged contracts against the pinned reference
+        run: |
+          cmp .reference/contracts/v1/workbooks.schema.json src/reporting_system_sales_analyst/workbooks.schema.json
+          cmp .reference/contracts/v1/handoffs.schema.json src/reporting_system_sales_analyst/handoffs.schema.json
       - run: uv run --locked pytest
       - run: uv build
       - name: Verify the installed wheel
