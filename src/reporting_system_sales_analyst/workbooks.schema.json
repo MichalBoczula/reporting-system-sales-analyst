@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Worksheet row contracts",
+  "$defs": {
+    "Submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "department": {
+          "enum": [
+            "Sales",
+            "Production"
+          ]
+        },
+        "period_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "Closed",
+            "Draft"
+          ]
+        },
+        "currency": {
+          "const": "PLN"
+        }
+      },
+      "required": [
+        "department",
+        "period_month",
+        "schema_version",
+        "revision",
+        "status",
+        "currency"
+      ]
+    },
+    "SalesLines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "line_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "posting_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_type": {
+          "enum": [
+            "Sale",
+            "Return"
+          ]
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "unit_price_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        },
+        "discount_pln": {
+          "type": "number",
+          "multipleOf": 0.01
+        },
+        "net_revenue_pln": {
+          "type": "number",
+          "multipleOf": 0.01
+        },
+        "original_line_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "line_id",
+        "posting_date",
+        "product_id",
+        "channel",
+        "entry_type",
+        "quantity",
+        "unit_price_pln",
+        "discount_pln",
+        "net_revenue_pln",
+        "original_line_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "entry_type": {
+                "const": "Return"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "quantity": {
+                "maximum": -1
+              },
+              "discount_pln": {
+                "maximum": 0
+              },
+              "net_revenue_pln": {
+                "maximum": 0
+              },
+              "original_line_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "quantity": {
+                "minimum": 1
+              },
+              "discount_pln": {
+                "minimum": 0
+              },
+              "net_revenue_pln": {
+                "minimum": 0
+              },
+              "original_line_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ProductionBatches": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "completion_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "good_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scrap_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "materials_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        },
+        "labor_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        },
+        "overhead_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "batch_id",
+        "completion_date",
+        "product_id",
+        "good_units",
+        "scrap_units",
+        "materials_pln",
+        "labor_pln",
+        "overhead_pln"
+      ]
+    },
+    "Investments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "posting_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "posting_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "enum": [
+            "Product",
+            "Plant"
+          ]
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "posting_id",
+        "posting_date",
+        "project_id",
+        "scope",
+        "product_id",
+        "description",
+        "amount_pln"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "Plant"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "product_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "product_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "BusinessNotes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "note_id",
+        "event_date",
+        "product_id",
+        "event_type",
+        "description",
+        "source_ref"
+      ]
+    },
+    "Products": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_of_measure": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "unit_of_measure"
+      ]
+    },
+    "SalesControlTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "net_units": {
+          "type": "integer"
+        },
+        "net_revenue_pln": {
+          "type": "number",
+          "multipleOf": 0.01
+        }
+      },
+      "required": [
+        "net_units",
+        "net_revenue_pln"
+      ]
+    },
+    "ProductionControlTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "good_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "production_cost_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        },
+        "investment_pln": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "good_units",
+        "production_cost_pln",
+        "investment_pln"
+      ]
+    }
+  }
+}

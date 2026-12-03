@@ -19,6 +19,18 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked ruff format --check .
       - run: uv run --locked ruff check .
+      - name: Fetch the frozen RS-01 reference pack
+        uses: actions/checkout@v4
+        with:
+          repository: MichalBoczula/reporting-system-supervisor
+          ref: 845251ac867ca2cd02ab1c433988dc9b43e48bee
+          path: .reference
+          sparse-checkout: contracts/v1
+          persist-credentials: false
+      - name: Check packaged contracts against the pinned reference
+        run: |
+          cmp .reference/contracts/v1/workbooks.schema.json src/reporting_system_sales_analyst/workbooks.schema.json
+          cmp .reference/contracts/v1/handoffs.schema.json src/reporting_system_sales_analyst/handoffs.schema.json
       - run: uv run --locked pytest
       - run: uv build
       - name: Verify the installed wheel
@@ -26,3 +38,43 @@ jobs:
           uv venv --python 3.14 "$RUNNER_TEMP/wheel-env"
           uv pip install --python "$RUNNER_TEMP/wheel-env/bin/python" dist/*.whl
           "$RUNNER_TEMP/wheel-env/bin/python" -I -c "import reporting_system_sales_analyst"
+      - name: Record wheel integrity
+        run: (cd dist && sha256sum *.whl > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ github.sha }}
+          path: |
+            dist/*.whl
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    needs: python
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: wheel-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ github.sha }}
+          path: dist
+      - name: Publish the tested wheel by package version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          wheels=(*.whl)
+          test "${#wheels[@]}" -eq 1
+          name="${wheels[0]}"
+          version=$(cut -d- -f2 <<< "$name")
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            mkdir previous
+            gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir previous
+            cmp "$name" "previous/$name" || { echo "Wheel changed. Bump the package version."; exit 1; }
+          else
+            gh release create "v$version" "$name" SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version" --notes "Wheel built and verified from $GITHUB_SHA."
+          fi
